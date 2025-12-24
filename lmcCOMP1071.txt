@@ -1,0 +1,101 @@
+#Beginning of code by Robin Craven
+	IN
+	STO NUMBER
+
+#Outputs the value
+START	LDA NUMBER
+	OUT NUMBER
+
+#Halts if value is one, otherwise continue
+	SUB ONE
+	BRZ HALT
+	LDA NUMBER
+	BR  MINUS
+
+#Subtraction to check if even (0) or odd (-1)	
+MINUS	STO TEMP
+ 	LDA TEMP
+	SUB TWO
+#Branches to even calculation if (0)
+	BRZ EVEN
+#Branches back to minus if (positive)
+	BRP MINUS
+#Continues to odd calculation if (-1)
+#First check for odd overflow if above 665
+	LDA NUMBER #eg 667
+	SUB MAX2   #eg 667 - 665 = 2
+	BRP OVER   #positive goes to overflow branch
+#Begin calculation for odd which is odd + (odd+1)/2 === (3*odd + 1)/2
+	LDA NUMBER #eg 201
+	ADD ONE    #so 202
+	STO TEMP   #202 stored in temp
+	BR  DIV2
+#We now want to do 201 + 202/2
+#Hence we need to divide temp by 2
+DIV2 	LDA COUNT
+	ADD ONE
+	STO COUNT  
+	LDA TEMP   #202 loaded
+	SUB TWO    
+	STO TEMP  
+#Increments counter to find result of division
+	BRP DIV2   
+#Leaves the loop once 0 or -1
+	LDA COUNT  
+	SUB ONE    #sub1 as one too far
+	STO TEMP   #101 stored
+	LDA NUMBER #201 loaded
+	ADD TEMP   #added together
+	STO NUMBER #302 stored
+	
+	LDA ZERO   
+	STO COUNT  #resets counter=0
+	BR  START  #VALUE FOUND, START AGAIN   
+
+#Branch for even calculation of even/2
+EVEN	LDA NUMBER #eg 900
+	STO TEMP   #900 stored in temp
+	BR  DIV
+#Division branch since we will be looping to find result
+DIV 	LDA COUNT  
+	ADD ONE    
+	STO COUNT 
+	LDA TEMP   #is 900
+	SUB TWO    
+	STO TEMP
+	BRP DIV
+#Leaves division loop when equals 0 or -1 
+	LDA COUNT
+	SUB ONE    #sub1 since one too far
+	STO NUMBER #450 stored in number
+	LDA ZERO
+	STO COUNT  #resets counter to 0
+	BR  START  #VALUE FOUND, START AGAIN
+
+######
+#CODE FOR HALTING
+######
+
+HALT 	HLT
+
+######
+#CODE FOR ODD OVERFLOW
+######
+
+OVER    LDA ZERO
+	OUT ZERO
+	HLT
+
+######	
+#CODE FOR VALUE STORAGES
+######
+
+NUMBER  DAT 0
+TEMP 	DAT 0
+COUNT   DAT 0
+
+ZERO    DAT 0
+ONE	DAT 1
+TWO	DAT 2
+MAX2    DAT 665
+
